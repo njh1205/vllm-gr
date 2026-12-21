@@ -375,6 +375,22 @@ class GRConfig:
         },
     )
     """Enable Beam graph capture when a Beam pool is configured."""
+    # RFC #1222: make model compilation opt-in during the migration away from
+    # automatic torch.compile on the default GR inference path. True preserves
+    # the historical behavior (the engine compiles the model through the
+    # platform's inductor backend); False forces an eager forward so every
+    # kernel is explicit and reproducible against a numerical reference.
+    # Non-GR vLLM behavior is untouched.
+    model_compilation: bool = field(
+        default=True,
+        metadata={
+            "gr": ConfigFieldSpec(
+                "validate_model_compilation",
+                canonical_path=("gr", "model_compilation"),
+            )
+        },
+    )
+    """Compile the model by default; False forces an eager forward (RFC #1222)."""
     beam_max_width: int | None = field(
         default=None,
         metadata={

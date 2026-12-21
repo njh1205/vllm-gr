@@ -35,6 +35,11 @@ def check_and_update_gr_config(config: VllmConfig, platform_name: str = "CUDA") 
     from vllm_gr.v1.beam.admission import beam_execution_batch_limit
 
     gr = GRConfig.from_vllm_config(config)
+    if not gr.model_compilation:
+        # RFC #1222: force an eager forward so every kernel is explicit and
+        # reproducible against a numerical reference. CUDA/ACL graph replay is
+        # independent of model compilation and is left to the platform.
+        config.compilation_config.mode = CompilationMode.NONE
     if gr.npu_decode_execution == "xllm":
         raise ValueError(f"{platform_name} does not support npu_decode_execution='xllm'")
     if gr.beam_sid_stage_vocab:

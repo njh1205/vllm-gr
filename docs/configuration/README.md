@@ -252,6 +252,24 @@ Disabling both GR switches can still allow native piecewise execution when
 `enforce-eager` is false. Features that require graphs, such as native Ascend
 User KV, reject eager execution at startup.
 
+### Model compilation
+
+`gr.model_compilation` controls whether the engine compiles the model through
+the platform's Inductor backend on CUDA and ROCm. It defaults to `true`, which
+preserves the historical behavior, so existing deployments reproduce their
+previous settings without any change. Set it to `false` to force an eager
+forward in which every kernel is explicit and reproducible against a numerical
+reference (see the [remove-automatic-torch-compile RFC](https://github.com/vllm-project/vllm-gr/issues/1222)).
+
+Model compilation is independent of CUDA graph capture: `beam_graph_enabled`
+and `prefill_graph_enabled` still control graph replay, and `enforce-eager`
+remains the graph-free reference on every backend.
+
+```yaml
+gr:
+  model_compilation: false
+```
+
 ### Batch sizes and token budgets
 
 `gr.beam_batch_sizes` is the engine-wide allowlist of **exact prompt counts**
